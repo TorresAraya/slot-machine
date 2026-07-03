@@ -1,5 +1,16 @@
-from .engine import GRID_COLS, GRID_ROWS, NUM_LINES, LineWin, SlotEngine, SpinResult
-from .paytable import JACKPOT_BASE_POOL, JACKPOT_KEY, PAYLINES, SYMBOLS, SYMBOLS_BY_KEY
+from .engine import LineWin, SlotEngine, SpinResult
+from .paytable import (
+    FIXED_LINES,
+    FLEX_LINES,
+    GRID_COLS,
+    GRID_ROWS,
+    JACKPOT_BASE_POOL,
+    JACKPOT_ELIGIBLE_CATEGORIES,
+    JACKPOT_KEY,
+    NUM_LINES,
+    SYMBOLS,
+    SYMBOLS_BY_KEY,
+)
 
 __all__ = [
     "SlotEngine",
@@ -7,7 +18,9 @@ __all__ = [
     "LineWin",
     "SYMBOLS",
     "SYMBOLS_BY_KEY",
-    "PAYLINES",
+    "FLEX_LINES",
+    "FIXED_LINES",
+    "JACKPOT_ELIGIBLE_CATEGORIES",
     "JACKPOT_KEY",
     "JACKPOT_BASE_POOL",
     "GRID_ROWS",

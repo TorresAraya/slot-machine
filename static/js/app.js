@@ -1,6 +1,6 @@
 (() => {
   const config = JSON.parse(document.getElementById('config').textContent);
-  const STORAGE_KEY = 'emoji-slots:v1';
+  const STORAGE_KEY = 'emoji-slots:v2'; // v2: 3x5 grid, bumped to drop incompatible 3x3 saves
 
   const el = {
     reels: document.getElementById('reels'),
@@ -21,7 +21,7 @@
     chart: document.getElementById('balance-chart'),
   };
 
-  const ROWS = 3, COLS = 3;
+  const ROWS = config.gridRows, COLS = config.gridCols;
 
   function defaultState() {
     return {
@@ -240,6 +240,7 @@
     const flickerIntervals = [];
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
+        cellEls[r][c].classList.remove('win', 'jackpot-win');
         cellEls[r][c].classList.add('spinning');
         flickerIntervals.push(setInterval(() => {
           cellEls[r][c].textContent = randomSymbolEmoji();
@@ -268,9 +269,9 @@
     }
 
     // Reveal columns left-to-right with the real result, classic slot feel.
-    const colDelays = [500, 850, 1200];
+    const stepMs = 220;
     for (let c = 0; c < COLS; c++) {
-      await sleep(c === 0 ? colDelays[0] : colDelays[c] - colDelays[c - 1]);
+      await sleep(stepMs);
       for (let r = 0; r < ROWS; r++) {
         clearInterval(flickerIntervals[r * COLS + c]);
         cellEls[r][c].classList.remove('spinning');
@@ -279,7 +280,7 @@
     }
 
     response.line_wins.forEach((win) => {
-      win.line.forEach(([r, c]) => {
+      win.cells.forEach(([r, c]) => {
         cellEls[r][c].classList.add(win.is_jackpot ? 'jackpot-win' : 'win');
       });
     });

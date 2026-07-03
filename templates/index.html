@@ -27,7 +27,7 @@
       <div class="cabinet">
         <div id="jackpot-banner" class="jackpot-banner hidden">🎉 ¡JACKPOT! 🎉</div>
         <div class="reels" id="reels">
-          <!-- 3x3 grid, filled by JS -->
+          <!-- 3x5 grid, filled by JS -->
         </div>
         <div class="bet-row">
           <div class="bet-control">
@@ -60,20 +60,33 @@
     </main>
 
     <section class="panels">
-      <div class="panel">
+      <div class="panel panel-paytable">
         <h2>Tabla de pagos</h2>
-        <table class="paytable">
-          <thead><tr><th>Símbolo x3</th><th>Multiplicador</th></tr></thead>
-          <tbody>
-            {% for s in symbols %}
-            <tr>
-              <td class="sym-cell">{{ s.emoji }} {{ s.emoji }} {{ s.emoji }}</td>
-              <td>{% if s.multiplier is none %}JACKPOT{% else %}x{{ s.multiplier }}{% endif %}</td>
-            </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        <p class="hint">5 líneas activas: fila superior, media, inferior y las dos diagonales.</p>
+        <div class="lines-grid">
+          {% for line in paytable %}
+          <div class="line-card">
+            <div class="mini-grid">
+              {% for row in line.grid %}
+                {% for on in row %}
+                  <span class="mini-cell {{ 'on' if on else '' }}"></span>
+                {% endfor %}
+              {% endfor %}
+            </div>
+            <div class="line-info">
+              <span class="line-name">{{ line.name }}{% if line.flexible %} <em>(cualquier posición)</em>{% endif %}</span>
+              <span class="line-mult">x{{ line.multiplier }}</span>
+            </div>
+          </div>
+          {% endfor %}
+          <div class="line-card jackpot-card">
+            <div class="mini-grid jackpot-mini">7️⃣7️⃣7️⃣</div>
+            <div class="line-info">
+              <span class="line-name">JACKPOT <em>en HOR / VERT / DIAG</em></span>
+              <span class="line-mult">BOTE</span>
+            </div>
+          </div>
+        </div>
+        <p class="hint">Grid de {{ grid_rows }}x{{ grid_cols }}. HOR/VERT/DIAG/HOR-L/HOR-XL valen en cualquier posición del grid; ZIG/ZAG/ABOVE/BELOW/EYE son formas fijas.</p>
       </div>
 
       <div class="panel">
@@ -104,6 +117,8 @@
   <script id="config" type="application/json">
     {
       "symbols": {{ symbols | tojson }},
+      "gridRows": {{ grid_rows }},
+      "gridCols": {{ grid_cols }},
       "numLines": {{ num_lines }},
       "jackpotBase": {{ jackpot_base }},
       "startingBalance": {{ starting_balance }},

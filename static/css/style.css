@@ -116,9 +116,9 @@ body {
 
 .reels {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 8px;
+  gap: 6px;
   background: #0d0a16;
   border-radius: 14px;
   padding: 14px;
@@ -130,7 +130,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.4rem;
+  font-size: 1.7rem;
   background: var(--panel);
   border-radius: 10px;
   transition: transform 0.15s ease, box-shadow 0.2s ease;
@@ -266,14 +266,62 @@ body {
 }
 
 .panel-history { grid-column: 1 / -1; }
+.panel-paytable { grid-column: 1 / -1; }
 
 .panel h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--gold-2); }
 
 .panel-header { display: flex; align-items: center; justify-content: space-between; }
 
-.paytable { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-.paytable th, .paytable td { padding: 5px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
-.sym-cell { letter-spacing: 4px; }
+.lines-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.line-card {
+  background: var(--panel-2);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 2px;
+  aspect-ratio: 5 / 3;
+}
+
+.mini-cell {
+  background: #0d0a16;
+  border-radius: 2px;
+}
+.mini-cell.on { background: var(--gold); }
+
+.jackpot-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  letter-spacing: 1px;
+}
+
+.line-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+.line-name { color: var(--text); font-weight: 700; }
+.line-name em { color: var(--muted); font-weight: 400; font-style: normal; font-size: 0.68rem; display: block; }
+.line-mult { color: var(--gold-2); font-weight: 700; white-space: nowrap; }
+.jackpot-card { border-color: rgba(255, 92, 124, 0.4); }
+.jackpot-card .line-mult { color: var(--red); }
 
 .hint { font-size: 0.75rem; color: var(--muted); margin-top: 10px; }
 

@@ -3,20 +3,20 @@ dependency, so it can be unit tested and reused independently of Flask.
 """
 
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from .paytable import (
+    FIXED_LINES,
+    FLEX_LINES,
+    GRID_COLS,
+    GRID_ROWS,
     JACKPOT_BASE_POOL,
     JACKPOT_CONTRIBUTION_RATE,
+    JACKPOT_ELIGIBLE_CATEGORIES,
     JACKPOT_KEY,
-    PAYLINES,
+    NUM_LINES,
     SYMBOLS,
-    SYMBOLS_BY_KEY,
 )
-
-GRID_ROWS = 3
-GRID_COLS = 3
-NUM_LINES = len(PAYLINES)
 
 _WEIGHTED_KEYS = [s.key for s in SYMBOLS]
 _WEIGHTS = [s.weight for s in SYMBOLS]
@@ -24,7 +24,8 @@ _WEIGHTS = [s.weight for s in SYMBOLS]
 
 @dataclass
 class LineWin:
-    line_index: int
+    name: str
+    cells: list[tuple[int, int]]
     symbol: str
     amount: float
     is_jackpot: bool = False
@@ -63,17 +64,26 @@ class SlotEngine:
             for _ in range(GRID_ROWS)
         ]
 
-    def _evaluate_lines(self, grid: list[list[str]], bet_per_line: int) -> list[LineWin]:
+    def _evaluate(self, grid: list[list[str]], bet_per_line: int) -> list[LineWin]:
         wins: list[LineWin] = []
-        for index, line in enumerate(PAYLINES):
-            symbols = [grid[r][c] for r, c in line]
-            if symbols[0] == symbols[1] == symbols[2]:
-                key = symbols[0]
-                if key == JACKPOT_KEY:
-                    wins.append(LineWin(index, key, amount=0, is_jackpot=True))
+
+        for name, windows, multiplier in FLEX_LINES:
+            for cells in windows:
+                symbols_here = [grid[r][c] for r, c in cells]
+                if len(set(symbols_here)) != 1:
+                    continue
+                symbol = symbols_here[0]
+                if symbol == JACKPOT_KEY and name in JACKPOT_ELIGIBLE_CATEGORIES:
+                    wins.append(LineWin(name, cells, symbol, amount=0, is_jackpot=True))
                 else:
-                    multiplier = SYMBOLS_BY_KEY[key].multiplier
-                    wins.append(LineWin(index, key, amount=bet_per_line * multiplier))
+                    wins.append(LineWin(name, cells, symbol, amount=bet_per_line * multiplier))
+
+        for name, cells, multiplier in FIXED_LINES:
+            symbols_here = [grid[r][c] for r, c in cells]
+            if len(set(symbols_here)) == 1:
+                symbol = symbols_here[0]
+                wins.append(LineWin(name, cells, symbol, amount=bet_per_line * multiplier))
+
         return wins
 
     def spin(self, bet_per_line: int, jackpot_pool: float | None = None) -> SpinResult:
@@ -83,26 +93,27 @@ class SlotEngine:
         jackpot_pool = JACKPOT_BASE_POOL if jackpot_pool is None else jackpot_pool
 
         grid = self._generate_grid()
-        line_wins = self._evaluate_lines(grid, bet_per_line)
+        wins = self._evaluate(grid, bet_per_line)
 
         total_bet = bet_per_line * NUM_LINES
         contribution = round(total_bet * JACKPOT_CONTRIBUTION_RATE, 2)
         new_jackpot = round(jackpot_pool + contribution, 2)
 
-        jackpot_won = any(w.is_jackpot for w in line_wins)
-        jackpot_amount = 0.0
-        if jackpot_won:
-            jackpot_amount = new_jackpot
-            for w in line_wins:
-                if w.is_jackpot:
-                    w.amount = jackpot_amount
-            new_jackpot = JACKPOT_BASE_POOL
+        jackpot_wins = [w for w in wins if w.is_jackpot]
+        jackpot_won = len(jackpot_wins) > 0
+        normal_win = sum(w.amount for w in wins if not w.is_jackpot)
 
-        total_win = sum(w.amount for w in line_wins)
+        if jackpot_won:
+            for w in jackpot_wins:
+                w.amount = new_jackpot  # shown per matched line, paid once below
+            total_win = normal_win + new_jackpot
+            new_jackpot = JACKPOT_BASE_POOL
+        else:
+            total_win = normal_win
 
         return SpinResult(
             grid=grid,
-            line_wins=line_wins,
+            line_wins=wins,
             total_win=total_win,
             bet_per_line=bet_per_line,
             total_bet=total_bet,

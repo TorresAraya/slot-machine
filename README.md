@@ -8,12 +8,21 @@ guardan en `localStorage` del navegador, así que no hace falta base de datos.
 
 ## Mecánicas
 
-- **Grid 3x3** con 15 símbolos distintos (emojis) repartidos en 4 rarezas.
-- **5 líneas de pago activas**: fila superior, media, inferior y las dos diagonales.
-- **Apuesta variable por línea** (apuesta total = apuesta/línea x 5 líneas).
-- **Tabla de pagos** visible con el multiplicador de cada símbolo.
+- **Grid 3x5** con 15 símbolos distintos (emojis) repartidos en 4 rarezas.
+- **11 líneas de pago**, dos tipos:
+  - *Flexibles* (valen en cualquier posición del grid): `HOR` (3 seguidos en
+    horizontal, x3), `VERT` (3 en columna, x4), `DIAG` (3 en diagonal, una
+    sola dirección, x5), `HOR-L` (4 en horizontal, x8), `HOR-XL` (fila
+    completa de 5, x15).
+  - *Fijas* (una forma concreta en el grid): `ZIG`/`ZAG` (pico de 5 celdas,
+    x25), `ABOVE`/`BELOW` (triángulo sólido de 9 celdas apuntando arriba o
+    abajo, x80), `EYE` (dona de 10 celdas, x100).
+  - Los multiplicadores están calibrados según la probabilidad real de cada
+    forma (ver `tests/test_engine.py`), no a ojo.
+- **Apuesta variable por línea** (apuesta total = apuesta/línea x 10 líneas).
 - **Jackpot progresivo**: cada tirada aporta un 2% de la apuesta total al bote;
-  tres símbolos `7️⃣` en una línea se llevan el bote entero y lo reinician.
+  tres símbolos `7️⃣` seguidos en una línea `HOR`, `VERT` o `DIAG` se llevan el
+  bote entero y lo reinician (no paga su multiplicador normal).
 - **Historial y estadísticas**: últimas 50 tiradas, total apostado/ganado,
   mayor premio y una gráfica simple de la evolución del saldo.
 
