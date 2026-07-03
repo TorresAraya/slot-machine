@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎰 Tragaperras Emoji</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="arcade">
+    <header class="topbar">
+      <h1>🎰 Tragaperras Emoji</h1>
+      <div class="wallet">
+        <div class="pill balance">
+          <span class="label">Saldo</span>
+          <span id="balance-value" class="value">-- {{ currency_symbol }}</span>
+        </div>
+        <div class="pill jackpot">
+          <span class="label">Jackpot</span>
+          <span id="jackpot-value" class="value">-- {{ currency_symbol }}</span>
+        </div>
+        <button id="reset-btn" class="ghost-btn" title="Reiniciar saldo si te quedas sin {{ currency_name }}">Reiniciar</button>
+      </div>
+    </header>
+
+    <main class="machine">
+      <div class="cabinet">
+        <div id="jackpot-banner" class="jackpot-banner hidden">🎉 ¡JACKPOT! 🎉</div>
+        <div class="reels" id="reels">
+          <!-- 3x3 grid, filled by JS -->
+        </div>
+        <div class="bet-row">
+          <div class="bet-control">
+            <span class="label">Apuesta / línea</span>
+            <div class="stepper">
+              <button id="bet-minus" class="step-btn">-</button>
+              <span id="bet-value" class="bet-amount">10</span>
+              <button id="bet-plus" class="step-btn">+</button>
+            </div>
+          </div>
+          <div class="chips">
+            <button class="chip" data-bet="5">5</button>
+            <button class="chip" data-bet="10">10</button>
+            <button class="chip" data-bet="25">25</button>
+            <button class="chip" data-bet="50">50</button>
+            <button class="chip" data-bet="100">100</button>
+          </div>
+          <div class="total-bet">
+            Apuesta total (<span id="num-lines">{{ num_lines }}</span> líneas): <strong id="total-bet-value">50</strong> {{ currency_symbol }}
+          </div>
+        </div>
+        <div id="message" class="message"></div>
+      </div>
+
+      <button id="lever" class="lever" aria-label="Tirar de la palanca">
+        <span class="lever-track">
+          <span class="lever-knob"></span>
+        </span>
+      </button>
+    </main>
+
+    <section class="panels">
+      <div class="panel">
+        <h2>Tabla de pagos</h2>
+        <table class="paytable">
+          <thead><tr><th>Símbolo x3</th><th>Multiplicador</th></tr></thead>
+          <tbody>
+            {% for s in symbols %}
+            <tr>
+              <td class="sym-cell">{{ s.emoji }} {{ s.emoji }} {{ s.emoji }}</td>
+              <td>{% if s.multiplier is none %}JACKPOT{% else %}x{{ s.multiplier }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="hint">5 líneas activas: fila superior, media, inferior y las dos diagonales.</p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2>Estadísticas</h2>
+        </div>
+        <ul id="stats-list" class="stats-list"></ul>
+        <canvas id="balance-chart" width="360" height="90"></canvas>
+      </div>
+
+      <div class="panel panel-history">
+        <div class="panel-header">
+          <h2>Historial</h2>
+          <button id="clear-history-btn" class="ghost-btn small">Borrar historial</button>
+        </div>
+        <div class="history-scroll">
+          <table class="history">
+            <thead>
+              <tr><th>Hora</th><th>Apuesta</th><th>Resultado</th><th>Ganancia</th><th>Saldo</th></tr>
+            </thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script id="config" type="application/json">
+    {
+      "symbols": {{ symbols | tojson }},
+      "numLines": {{ num_lines }},
+      "jackpotBase": {{ jackpot_base }},
+      "startingBalance": {{ starting_balance }},
+      "currencyName": {{ currency_name | tojson }},
+      "currencySymbol": {{ currency_symbol | tojson }},
+      "maxBetPerLine": {{ max_bet_per_line }}
+    }
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
